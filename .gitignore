@@ -1,0 +1,20 @@
+# Ignore Code::Blocks layout and depend files
+*.layout
+*.depend
+
+# Ignore Compiled Object files
+obj/
+*.o
+
+# Ignore Executables
+bin/
+*.exe
+
+# Ignore Local Data (Passwords & Logs)
+data/users.cfg
+data/activity.log
+data/settings.ini
+
+# Ignore Temporary OS files
+.DS_Store
+Thumbs.db
