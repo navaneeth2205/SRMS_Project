@@ -77,9 +77,9 @@ Press F9 (Build and Run).
 --------------------------------------------------------------------
 🔑 Default Credentials
 --------------------------------------------------------------------
-Username: admin
+Username: something
 
-Password: admin
+Password: 123
 
 (Note: Passwords can be changed in data/users.cfg)
 
