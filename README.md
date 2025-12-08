@@ -2,7 +2,7 @@
 
 A high-performance, native desktop application for managing student records, built entirely in **C++** using the raw **Win32 API**.
 
-
+8
 > **Why this project is unique:** Unlike typical console-based student projects, this application features a full Graphical User Interface (GUI) built from scratch without heavy third-party frameworks like Qt or wxWidgets. It demonstrates manual memory management, custom UI painting (Owner Draw), and efficient file handling.
 
 ---

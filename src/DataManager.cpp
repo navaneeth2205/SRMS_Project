@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cctype>    // Required for tolower
 
-
 DataManager::DataManager(const std::string &path) : dataPath(path) {
     // nothing
 }
@@ -64,9 +63,10 @@ bool DataManager::importCSV(const std::string &path) {
     std::ifstream in(path);
     if (!in.is_open()) return false;
     std::string line;
-    // read and append; avoid id collisions by assigning new ids
-        // read and append; avoid id collisions by assigning new ids
+
+    // Get the next valid ID to start assigning
     int nid = nextId();
+
     while (std::getline(in, line)) {
         if (line.empty()) continue;
         std::stringstream ss(line);
@@ -75,6 +75,7 @@ bool DataManager::importCSV(const std::string &path) {
         // count commas to guess format
         int commaCount = 0;
         for (char c : line) if (c == ',') ++commaCount;
+
         if (commaCount >= 6) {
             // parse with id present
             std::getline(ss, token, ','); s.id = atoi(token.c_str());
@@ -86,7 +87,7 @@ bool DataManager::importCSV(const std::string &path) {
             if (!std::getline(ss, token, ',')) token = "1";
             s.active = (atoi(token.c_str()) != 0);
         } else {
-            // parse without id
+            // parse without id (auto-assign)
             s.id = nid++;
             std::getline(ss, token, ','); s.roll = token;
             std::getline(ss, token, ','); s.name = token;
@@ -95,16 +96,17 @@ bool DataManager::importCSV(const std::string &path) {
             std::getline(ss, token, ','); s.cgpa = atof(token.c_str());
             s.active = true;
         }
-        // If ID collides, assign new ID
+
+        // If ID collides (from file or generated), assign new ID
         bool coll = false;
         for (auto &r: records) if (r.id == s.id) { coll = true; break; }
         if (coll) s.id = nid++;
+
         records.push_back(s);
     }
 
     in.close();
-    // no auto-save here; caller may call saveAll
-    return true;
+    return saveAll(); // Ensure imports are saved immediately
 }
 
 bool DataManager::exportCSV(const std::string &path) {
@@ -124,10 +126,16 @@ int DataManager::nextId() {
     return maxid + 1;
 }
 
+// --- CORRECTED FUNCTION ---
 bool DataManager::addStudent(const Student &s) {
-    records.push_back(s);
-    return true;
+    Student newStudent = s;  // Create a copy of the input student
+    newStudent.id = nextId(); // Assign the next unique ID
+    newStudent.active = true; // Ensure the student is marked active
+
+    records.push_back(newStudent); // Add to memory
+    return saveAll();              // Save to disk immediately
 }
+// --------------------------
 
 Student* DataManager::findById(int id) {
     for (auto &s : records) {
@@ -140,7 +148,7 @@ bool DataManager::deleteStudent(int id) {
     for (auto &s : records) {
         if (s.id == id) {
             s.active = false;
-            return true;
+            return saveAll(); // Save changes to disk
         }
     }
     return false;
@@ -149,8 +157,6 @@ bool DataManager::deleteStudent(int id) {
 std::vector<Student> DataManager::listAll() {
     return records;
 }
-
-// ... (keep your existing constructor, loadAll, saveAll, etc.) ...
 
 // 1. DUPLICATE CHECK
 bool DataManager::existsRoll(const std::string& roll) {
